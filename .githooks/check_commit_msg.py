@@ -64,7 +64,11 @@ def words_amount_checker_factory(words_lower_limit: int) -> StringChecker:
 
 
 def does_consist_of_english_letters_only(string: str) -> bool:
-    return all(char in ENGLISH_LETTERS for char in string)
+    for char in string:
+        if char.isalpha() and char not in ENGLISH_LETTERS:
+            return False
+
+    return True
 
 
 def does_all_words_consist_of_english_letter(string: str) -> bool:
