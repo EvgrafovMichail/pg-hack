@@ -3,5 +3,12 @@ name = "pg-hack"
 version = "0.1.0"
 description = "Cifrum task implementation"
 readme = "README.md"
-requires-python = "==3.11"
+requires-python = ">=3.11"
 dependencies = []
+
+[dependency-groups]
+dev = [
+    "mypy==1.19.1",
+    "pre-commit==4.5.1",
+    "ruff==0.15.0",
+]
