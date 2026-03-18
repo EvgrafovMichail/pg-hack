@@ -33,3 +33,11 @@ repos:
     stages: [pre-commit]
     args: [--strict]
     additional_dependencies: []
+
+- repo: local
+  hooks:
+  - id: check-commit-msg
+    name: Check commit message
+    entry: python ./.githooks/check_commit_msg.py
+    language: system
+    stages: [commit-msg]
