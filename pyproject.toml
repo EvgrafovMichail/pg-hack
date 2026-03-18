@@ -1,0 +1,7 @@
+[project]
+name = "pg-hack"
+version = "0.1.0"
+description = "Cifrum task implementation"
+readme = "README.md"
+requires-python = "==3.11"
+dependencies = []
