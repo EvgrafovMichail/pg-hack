@@ -19,7 +19,8 @@ dev = [
 [tool.ruff]
 extend-exclude = [
     ".venv",
-    "__pycache__"
+    "__pycache__",
+    "*.ipynb"
 ]
 include = [
     "*.py",
