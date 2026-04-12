@@ -17,6 +17,8 @@ entity "**user_courses**" as user_courses{
     ---
     wk_max_points: float
     ---
+    wk_max_viewable_lessons: int
+    ---
     wk_max_task_count: int
     ---
     wk_solved_task_count: int
@@ -25,6 +27,8 @@ note right of user_courses: user_id уникальны
 
 
 entity "**user_answers**" as user_answers{
+    id: int
+    ---
     user_id: int
     ---
     task_id: int
@@ -37,17 +41,11 @@ entity "**user_answers**" as user_answers{
     ---
     max_attempts: int
     ---
-    results: dict
-    ---
-    answers: list
-    ---
-    skipped: bool
+    results: list
     ---
     resource_type: str
     ---
     submitted_at: datetime
-    ---
-    wk_partial_answer: bool
 }
 
 
@@ -69,19 +67,19 @@ entity "**user_lessons**" as user_lessons{
     solved_tasks_count: int
     ---
     wk_points: int
-    ---
-    wk_solved_task_count: int
 }
 
 
 entity "**user_activity_histories**" as uah{
+    id: int
+    ---
     user_lesson_id: str
     ---
     action: str
     ---
     created_at: datetime
 }
-note right of uah: user_lesson_id не согласован\nс id из user_lessons
+note right of uah: id из user_lessons были не\nсогласован с user_lesson_id
 
 
 entity "**lessons**" as lessons{
@@ -93,15 +91,9 @@ entity "**lessons**" as lessons{
     ---
     task_expected: bool
     ---
-    lesson_number: float
-    ---
     wk_max_points: float
     ---
     wk_task_count: float
-    ---
-    wk_survival_training_expected: bool
-    ---
-    wk_scratch_playground_enabled: bool
     ---
     wk_attendance_tracking_enabled: bool
     ---
@@ -120,6 +112,8 @@ entity "**wk_users_courses_actions**" as wuca{
 
 
 entity "**user_award_badges**" as uab{
+    id: int
+    ---
     award_badge_id: int
     ---
     user_id: int
@@ -144,6 +138,8 @@ entity "**award_badges**" as award_badges{
 
 
 entity "**user_schoolclass_histories**" as ush{
+    id: int
+    ---
     user_id: int
     ---
     school_class_id: int
@@ -168,11 +164,6 @@ entity "**media_view_sessions**" as mvs{
     started_at: datetime
     ---
     kind: str
-}
-
-
-entity "**users**" as users{
-    id: int
 }
 
 
@@ -228,7 +219,6 @@ uab }o--|| award_badges: award_badge_id <-> id
 user_courses }o--o{ ush: user_id
 user_courses }o--o{ mvs: course_id <-> resource_id
 user_courses }o--o{ mvs: user_id <-> viewer_id
-users ||--o{ user_courses: id <-> user_id
 trainings }o--|| lessons: lesson_id <-> id
 trainings ||--o{ ut: id <-> training_id
 user_courses }o--o{ ut: user_id
