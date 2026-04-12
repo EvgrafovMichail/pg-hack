@@ -1,0 +1,237 @@
+@startuml connections
+
+skinparam Style strictuml
+
+entity "**user_courses**" as user_courses{
+    id: int
+    ---
+    user_id: int
+    ---
+    course_id: int
+    ---
+    state: str
+    ---
+    access_finished_at: datetime
+    ---
+    wk_points: float
+    ---
+    wk_max_points: float
+    ---
+    wk_max_task_count: int
+    ---
+    wk_solved_task_count: int
+}
+note right of user_courses: user_id уникальны
+
+
+entity "**user_answers**" as user_answers{
+    user_id: int
+    ---
+    task_id: int
+    ---
+    attempts:int
+    ---
+    solved: bool
+    ---
+    points: float
+    ---
+    max_attempts: int
+    ---
+    results: dict
+    ---
+    answers: list
+    ---
+    skipped: bool
+    ---
+    resource_type: str
+    ---
+    submitted_at: datetime
+    ---
+    wk_partial_answer: bool
+}
+
+
+entity "**user_lessons**" as user_lessons{
+    id: int
+    ---
+    user_id: int
+    ---
+    lesson_id: int
+    ---
+    video_visited: bool
+    ---
+    translation_visited: bool
+    ---
+    users_course_id: int
+    ---
+    solved: bool
+    ---
+    solved_tasks_count: int
+    ---
+    wk_points: int
+    ---
+    wk_solved_task_count: int
+}
+
+
+entity "**user_activity_histories**" as uah{
+    user_lesson_id: str
+    ---
+    action: str
+    ---
+    created_at: datetime
+}
+note right of uah: user_lesson_id не согласован\nс id из user_lessons
+
+
+entity "**lessons**" as lessons{
+    id: int
+    ---
+    course_id: int
+    ---
+    conspect_expected: bool
+    ---
+    task_expected: bool
+    ---
+    lesson_number: float
+    ---
+    wk_max_points: float
+    ---
+    wk_task_count: float
+    ---
+    wk_survival_training_expected: bool
+    ---
+    wk_scratch_playground_enabled: bool
+    ---
+    wk_attendance_tracking_enabled: bool
+    ---
+    wk_video_duration: float
+}
+
+entity "**wk_users_courses_actions**" as wuca{
+    user_id: int
+    ---
+    users_course_id: int
+    ---
+    action: str
+    ---
+    lesson_id: int
+}
+
+
+entity "**user_award_badges**" as uab{
+    award_badge_id: int
+    ---
+    user_id: int
+    ---
+    created_at: datetime
+}
+
+
+entity "**award_badges**" as award_badges{
+    id: int
+    ---
+    title: int
+    ---
+    active: bool
+    ---
+    level: int
+    ---
+    quota: int
+    ---
+    special: bool
+}
+
+
+entity "**user_schoolclass_histories**" as ush{
+    user_id: int
+    ---
+    school_class_id: int
+    ---
+    enter_at: datetime
+    ---
+    exit_at: datetime
+}
+
+
+entity "**media_view_sessions**" as mvs{
+    resource_type: str
+    ---
+    resource_id: int
+    ---
+    viewer_id: int
+    ---
+    segments_total: int
+    ---
+    viewed_segments_count: int
+    ---
+    started_at: datetime
+    ---
+    kind: str
+}
+
+
+entity "**users**" as users{
+    id: int
+}
+
+
+entity "**trainings**" as trainings{
+    id: int
+    ---
+    name: str
+    ---
+    lesson_id: float
+    ---
+    time_limit: float
+    ---
+    difficulty: int
+}
+
+
+entity "**user_trainings**" as ut{
+    user_id: int
+    ---
+    trainig_id: int
+    ---
+    solved_tasks_count: int
+    ---
+    earned_points: float
+    ---
+    type: str
+    ---
+    state: str
+    ---
+    submitted_answers_count: int
+    ---
+    started_at: datetime
+    ---
+    finished_at: datetime
+    ---
+    attempts: int
+    ---
+    mark: int
+}
+
+
+user_courses }o--o{ user_answers: user_id
+user_courses }o--o{ user_lessons: user_id
+user_courses }o--o{ user_lessons: course_id <-> users_course_id
+user_lessons ||--o{ uah: id <-> user_lesson_id
+user_lessons }o--o{ lessons: lesson_id <-> id
+user_courses }o--o{ lessons: course_id
+user_courses }o--o{ wuca: user_id
+user_courses ||--o{ wuca: id <-> users_course_id
+lessons ||--o{ wuca: id <-> lesson_id
+user_courses }o--o{ uab: user_id
+uab }o--|| award_badges: award_badge_id <-> id
+user_courses }o--o{ ush: user_id
+user_courses }o--o{ mvs: course_id <-> resource_id
+user_courses }o--o{ mvs: user_id <-> viewer_id
+users ||--o{ user_courses: id <-> user_id
+trainings }o--|| lessons: lesson_id <-> id
+trainings ||--o{ ut: id <-> training_id
+user_courses }o--o{ ut: user_id
+
+
+@enduml
