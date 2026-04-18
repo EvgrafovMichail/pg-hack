@@ -108,6 +108,10 @@ entity "**wk_users_courses_actions**" as wuca{
     action: str
     ---
     lesson_id: int
+    ---
+    created_at: datetime
+    ---
+    updated_at: datetime
 }
 
 
