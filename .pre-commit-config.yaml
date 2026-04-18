@@ -32,7 +32,10 @@ repos:
     name: Check types
     stages: [pre-commit]
     args: [--strict]
-    additional_dependencies: []
+    additional_dependencies: [
+      "pandas==3.0.2",
+      "pandas-stubs==3.0.0.260204",
+    ]
 
 - repo: local
   hooks:
