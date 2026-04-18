@@ -45,10 +45,7 @@ def render_course_with_most_actions_metric(
     render_input: TextRenderInput,
 ) -> MetricCard:
     if render_input.data_value == 0:
-        return MetricCard(
-            metric_name=render_input.metric_name,
-            text="",
-        )
+        return MetricCard(metric_name=render_input.metric_name)
 
     return MetricCard(
         metric_name=render_input.metric_name,
@@ -69,10 +66,7 @@ def render_most_popular_action_metric(
     render_input: TextRenderInput,
 ) -> MetricCard:
     if render_input.data_value == 0:
-        return MetricCard(
-            metric_name=render_input.metric_name,
-            text="",
-        )
+        return MetricCard(metric_name=render_input.metric_name)
 
     return MetricCard(
         metric_name=render_input.metric_name,

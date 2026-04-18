@@ -19,7 +19,7 @@ class VisualRenderInput:
 @dataclass
 class MetricCard:
     metric_name: str
-    text: str
+    text: str = ""
     image_path: str = ""
 
     def __bool__(self) -> bool:
