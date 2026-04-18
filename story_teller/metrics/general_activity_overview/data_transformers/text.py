@@ -1,11 +1,11 @@
 from collections.abc import Sequence
 from typing import (
     Callable,
-    Final,
     TypeVar,
 )
 
 from story_teller.metrics.computers import (
+    convert_timestamp_to_str,
     count_records_with_same_key,
     get_pair_with_max_value,
 )
@@ -19,7 +19,6 @@ from story_teller.metrics.general_activity_overview.enumerations import (
 from story_teller.metrics.utils import register
 
 
-DATE_FORMAT: Final[str] = "%Y-%m-%d"
 T = TypeVar("T")
 
 
@@ -80,7 +79,7 @@ def transform_activity_data_to_most_active_day_data(
     return _transform_activity_data_to_data_with_max_counter(
         activity_data=activity_data,
         metric_name=MetricName.MOST_ACTIVE_DAY.value,
-        get_key=lambda x: x.timestamp.strftime(DATE_FORMAT),
+        get_key=lambda x: convert_timestamp_to_str(x.timestamp),
     )
 
 

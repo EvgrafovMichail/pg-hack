@@ -1,3 +1,4 @@
+import datetime
 from collections import defaultdict
 from collections.abc import (
     Hashable,
@@ -6,10 +7,13 @@ from collections.abc import (
 )
 from typing import (
     Callable,
+    Final,
     Optional,
     TypeVar,
 )
 
+
+DATE_FORMAT: Final[str] = "%Y-%m-%d"
 
 D = TypeVar("D")
 K = TypeVar("K", bound=Hashable)
@@ -36,3 +40,7 @@ def get_pair_with_max_value(
 
     key_with_max_counter = max(key_to_counter, key=lambda x: key_to_counter[x])
     return key_with_max_counter, key_to_counter[key_with_max_counter]
+
+
+def convert_timestamp_to_str(timestamp: datetime.datetime) -> str:
+    return timestamp.strftime(DATE_FORMAT)
