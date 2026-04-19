@@ -69,6 +69,24 @@ class ActionsDoneMetricComputer:
         return cls.DESCRIPTION_EMPTY
 
 
+@register(name=MetricID.ACTION_TYPE_STAT, registry=METRIC_NAME_TO_COMPUTER)
+class ActionTypeStatMetricComputer:
+    @staticmethod
+    def compute(data: Sequence[UserActivity]) -> ComputitionResult:
+        values = _get_computition_values_for_grouped_counters_data(
+            data=data,
+            get_key=lambda x: x.action,
+        )
+
+        return ComputitionResult(
+            id=MetricID.ACTION_TYPE_STAT.value,
+            result_type=ResultType.METRIC,
+            content_type=ContentType.VISUAL,
+            values=values,
+            description_template="",
+        )
+
+
 @register(name=MetricID.ACTION_MOST_POPULAR, registry=METRIC_NAME_TO_COMPUTER)
 class ActionMostPopularMetricComputer:
     DESCRIPTION_TEMPLATE: Final[str] = (
@@ -90,6 +108,24 @@ class ActionMostPopularMetricComputer:
             content_type=ContentType.TEXT,
             values=values,
             description_template=cls.DESCRIPTION_TEMPLATE if values else "",
+        )
+
+
+@register(name=MetricID.COURSE_ACTIVITY_STAT, registry=METRIC_NAME_TO_COMPUTER)
+class CourseActivityStatMetricComputer:
+    @staticmethod
+    def compute(data: Sequence[UserActivity]) -> ComputitionResult:
+        values = _get_computition_values_for_grouped_counters_data(
+            data=data,
+            get_key=lambda x: x.course_id,
+        )
+
+        return ComputitionResult(
+            id=MetricID.COURSE_ACTIVITY_STAT.value,
+            result_type=ResultType.METRIC,
+            content_type=ContentType.VISUAL,
+            values=values,
+            description_template="",
         )
 
 
@@ -115,6 +151,24 @@ class CourseMostActiveMetricComputer:
             content_type=ContentType.TEXT,
             values=values,
             description_template=cls.DESCRIPTION_TEMPLATE if values else "",
+        )
+
+
+@register(name=MetricID.DATE_ACTIVITY_STAT, registry=METRIC_NAME_TO_COMPUTER)
+class DateActivityStatMetricComputer:
+    @staticmethod
+    def compute(data: Sequence[UserActivity]) -> ComputitionResult:
+        values = _get_computition_values_for_grouped_counters_data(
+            data=data,
+            get_key=lambda x: convert_timestamp_to_str(x.timestamp),
+        )
+
+        return ComputitionResult(
+            id=MetricID.DATE_ACTIVITY_STAT.value,
+            result_type=ResultType.METRIC,
+            content_type=ContentType.VISUAL,
+            values=values,
+            description_template="",
         )
 
 
@@ -165,3 +219,30 @@ def _get_computition_values_for_pair_with_max_counter(
             value=counter,
         ),
     ]
+
+
+def _get_computition_values_for_grouped_counters_data(
+    data: Sequence[UserActivity],
+    get_key: Callable[[UserActivity], T],
+) -> list[ComputitionResultValue]:
+    if not data:
+        return []
+
+    key_to_counter = count_records_with_same_key(
+        items=data,
+        get_key=get_key,
+    )
+    computition_values = list[ComputitionResultValue]()
+
+    for key, counter in sorted(
+        key_to_counter.items(),
+        key=lambda x: x[-1],
+        reverse=True,
+    ):
+        computition_value = ComputitionResultValue(
+            label=str(key),
+            value=counter,
+        )
+        computition_values.append(computition_value)
+
+    return computition_values
