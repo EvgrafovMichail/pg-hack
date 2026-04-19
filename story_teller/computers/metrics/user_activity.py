@@ -35,6 +35,103 @@ LABEL_COUNTER: Final[str] = "counter"
 METRIC_NAME_TO_COMPUTER = dict[MetricID, Computer[Sequence[UserActivity]]]()
 
 
+class _MaxCounterBasedMetricComputer:
+    @classmethod
+    def compute_metric_result(
+        cls,
+        metric_id: MetricID,
+        data: Sequence[UserActivity],
+        get_key: Callable[[UserActivity], T],
+        description_template: str,
+    ) -> ComputitionResult:
+        values = cls._get_computition_values_for_pair_with_max_counter(
+            data=data,
+            get_key=get_key,
+        )
+
+        return ComputitionResult(
+            id=metric_id.value,
+            result_type=ResultType.METRIC,
+            content_type=ContentType.TEXT,
+            values=values,
+            description_template=description_template if values else "",
+        )
+
+    @staticmethod
+    def _get_computition_values_for_pair_with_max_counter(
+        data: Sequence[UserActivity],
+        get_key: Callable[[UserActivity], T],
+    ) -> list[ComputitionResultValue]:
+        if not data:
+            return []
+
+        key_to_counter = count_records_with_same_key(
+            items=data,
+            get_key=get_key,
+        )
+        key, counter = get_pair_with_max_value(key_to_counter)  # type: ignore
+
+        return [
+            ComputitionResultValue(
+                label=LABEL_KEY,
+                value=key,
+            ),
+            ComputitionResultValue(
+                label=LABEL_COUNTER,
+                value=counter,
+            ),
+        ]
+
+
+class _StatBasedMetricComputer:
+    @classmethod
+    def compute_metric_result(
+        cls,
+        metric_id: MetricID,
+        data: Sequence[UserActivity],
+        get_key: Callable[[UserActivity], T],
+    ) -> ComputitionResult:
+        values = cls._get_computition_values_for_grouped_counters_data(
+            data=data,
+            get_key=get_key,
+        )
+
+        return ComputitionResult(
+            id=metric_id.value,
+            result_type=ResultType.METRIC,
+            content_type=ContentType.VISUAL,
+            values=values,
+            description_template="",
+        )
+
+    @staticmethod
+    def _get_computition_values_for_grouped_counters_data(
+        data: Sequence[UserActivity],
+        get_key: Callable[[UserActivity], T],
+    ) -> list[ComputitionResultValue]:
+        if not data:
+            return []
+
+        key_to_counter = count_records_with_same_key(
+            items=data,
+            get_key=get_key,
+        )
+        computition_values = list[ComputitionResultValue]()
+
+        for key, counter in sorted(
+            key_to_counter.items(),
+            key=lambda x: x[-1],
+            reverse=True,
+        ):
+            computition_value = ComputitionResultValue(
+                label=str(key),
+                value=counter,
+            )
+            computition_values.append(computition_value)
+
+        return computition_values
+
+
 @register(name=MetricID.ACTIONS_DONE, registry=METRIC_NAME_TO_COMPUTER)
 class ActionsDoneMetricComputer:
     METRIC_LABEL: Final[str] = "actions_done"
@@ -70,25 +167,18 @@ class ActionsDoneMetricComputer:
 
 
 @register(name=MetricID.ACTION_TYPE_STAT, registry=METRIC_NAME_TO_COMPUTER)
-class ActionTypeStatMetricComputer:
-    @staticmethod
-    def compute(data: Sequence[UserActivity]) -> ComputitionResult:
-        values = _get_computition_values_for_grouped_counters_data(
+class ActionTypeStatMetricComputer(_StatBasedMetricComputer):
+    @classmethod
+    def compute(cls, data: Sequence[UserActivity]) -> ComputitionResult:
+        return cls.compute_metric_result(
+            metric_id=MetricID.ACTION_TYPE_STAT,
             data=data,
             get_key=lambda x: x.action,
         )
 
-        return ComputitionResult(
-            id=MetricID.ACTION_TYPE_STAT.value,
-            result_type=ResultType.METRIC,
-            content_type=ContentType.VISUAL,
-            values=values,
-            description_template="",
-        )
-
 
 @register(name=MetricID.ACTION_MOST_POPULAR, registry=METRIC_NAME_TO_COMPUTER)
-class ActionMostPopularMetricComputer:
+class ActionMostPopularMetricComputer(_MaxCounterBasedMetricComputer):
     DESCRIPTION_TEMPLATE: Final[str] = (
         "Кажется, мы знаем, что тебе нравится в учебе больше всего!\n"
         "Ровно столько раз ты выполнил(а) действие "
@@ -97,40 +187,27 @@ class ActionMostPopularMetricComputer:
 
     @classmethod
     def compute(cls, data: Sequence[UserActivity]) -> ComputitionResult:
-        values = _get_computition_values_for_pair_with_max_counter(
+        return cls.compute_metric_result(
+            metric_id=MetricID.ACTION_MOST_POPULAR,
             data=data,
             get_key=lambda x: x.action,
-        )
-
-        return ComputitionResult(
-            id=MetricID.ACTION_MOST_POPULAR.value,
-            result_type=ResultType.METRIC,
-            content_type=ContentType.TEXT,
-            values=values,
-            description_template=cls.DESCRIPTION_TEMPLATE if values else "",
+            description_template=cls.DESCRIPTION_TEMPLATE,
         )
 
 
 @register(name=MetricID.COURSE_ACTIVITY_STAT, registry=METRIC_NAME_TO_COMPUTER)
-class CourseActivityStatMetricComputer:
-    @staticmethod
-    def compute(data: Sequence[UserActivity]) -> ComputitionResult:
-        values = _get_computition_values_for_grouped_counters_data(
+class CourseActivityStatMetricComputer(_StatBasedMetricComputer):
+    @classmethod
+    def compute(cls, data: Sequence[UserActivity]) -> ComputitionResult:
+        return cls.compute_metric_result(
+            metric_id=MetricID.COURSE_ACTIVITY_STAT,
             data=data,
             get_key=lambda x: x.course_id,
         )
 
-        return ComputitionResult(
-            id=MetricID.COURSE_ACTIVITY_STAT.value,
-            result_type=ResultType.METRIC,
-            content_type=ContentType.VISUAL,
-            values=values,
-            description_template="",
-        )
-
 
 @register(name=MetricID.COURSE_MOST_ACTIVE, registry=METRIC_NAME_TO_COMPUTER)
-class CourseMostActiveMetricComputer:
+class CourseMostActiveMetricComputer(_MaxCounterBasedMetricComputer):
     DESCRIPTION_TEMPLATE: Final[str] = (
         "Похоже у тебя есть любимчик!\n"
         "За прошедший период ты проявлял(а) особенную активность на курсе"
@@ -140,40 +217,27 @@ class CourseMostActiveMetricComputer:
 
     @classmethod
     def compute(cls, data: Sequence[UserActivity]) -> ComputitionResult:
-        values = _get_computition_values_for_pair_with_max_counter(
+        return cls.compute_metric_result(
+            metric_id=MetricID.COURSE_MOST_ACTIVE,
             data=data,
             get_key=lambda x: x.course_id,
-        )
-
-        return ComputitionResult(
-            id=MetricID.ACTION_MOST_POPULAR.value,
-            result_type=ResultType.METRIC,
-            content_type=ContentType.TEXT,
-            values=values,
-            description_template=cls.DESCRIPTION_TEMPLATE if values else "",
+            description_template=cls.DESCRIPTION_TEMPLATE,
         )
 
 
 @register(name=MetricID.DATE_ACTIVITY_STAT, registry=METRIC_NAME_TO_COMPUTER)
-class DateActivityStatMetricComputer:
-    @staticmethod
-    def compute(data: Sequence[UserActivity]) -> ComputitionResult:
-        values = _get_computition_values_for_grouped_counters_data(
+class DateActivityStatMetricComputer(_StatBasedMetricComputer):
+    @classmethod
+    def compute(cls, data: Sequence[UserActivity]) -> ComputitionResult:
+        return cls.compute_metric_result(
+            metric_id=MetricID.DATE_ACTIVITY_STAT,
             data=data,
             get_key=lambda x: convert_timestamp_to_str(x.timestamp),
         )
 
-        return ComputitionResult(
-            id=MetricID.DATE_ACTIVITY_STAT.value,
-            result_type=ResultType.METRIC,
-            content_type=ContentType.VISUAL,
-            values=values,
-            description_template="",
-        )
-
 
 @register(name=MetricID.DATE_MOST_ACTIVE, registry=METRIC_NAME_TO_COMPUTER)
-class DateMostActiveMetricComputer:
+class DateMostActiveMetricComputer(_MaxCounterBasedMetricComputer):
     DESCRIPTION_TEMPLATE: Final[str] = (
         f"%({LABEL_KEY})s - твой день силы! В этот день "
         "ты проявил(а) особенную активность.\nРовно столько раз ты "
@@ -182,67 +246,9 @@ class DateMostActiveMetricComputer:
 
     @classmethod
     def compute(cls, data: Sequence[UserActivity]) -> ComputitionResult:
-        values = _get_computition_values_for_pair_with_max_counter(
+        return cls.compute_metric_result(
+            metric_id=MetricID.DATE_MOST_ACTIVE,
             data=data,
             get_key=lambda x: convert_timestamp_to_str(x.timestamp),
+            description_template=cls.DESCRIPTION_TEMPLATE,
         )
-
-        return ComputitionResult(
-            id=MetricID.ACTION_MOST_POPULAR.value,
-            result_type=ResultType.METRIC,
-            content_type=ContentType.TEXT,
-            values=values,
-            description_template=cls.DESCRIPTION_TEMPLATE if values else "",
-        )
-
-
-def _get_computition_values_for_pair_with_max_counter(
-    data: Sequence[UserActivity],
-    get_key: Callable[[UserActivity], T],
-) -> list[ComputitionResultValue]:
-    if not data:
-        return []
-
-    key_to_counter = count_records_with_same_key(
-        items=data,
-        get_key=get_key,
-    )
-    key, counter = get_pair_with_max_value(key_to_counter)  # type: ignore
-
-    return [
-        ComputitionResultValue(
-            label=LABEL_KEY,
-            value=key,
-        ),
-        ComputitionResultValue(
-            label=LABEL_COUNTER,
-            value=counter,
-        ),
-    ]
-
-
-def _get_computition_values_for_grouped_counters_data(
-    data: Sequence[UserActivity],
-    get_key: Callable[[UserActivity], T],
-) -> list[ComputitionResultValue]:
-    if not data:
-        return []
-
-    key_to_counter = count_records_with_same_key(
-        items=data,
-        get_key=get_key,
-    )
-    computition_values = list[ComputitionResultValue]()
-
-    for key, counter in sorted(
-        key_to_counter.items(),
-        key=lambda x: x[-1],
-        reverse=True,
-    ):
-        computition_value = ComputitionResultValue(
-            label=str(key),
-            value=counter,
-        )
-        computition_values.append(computition_value)
-
-    return computition_values
