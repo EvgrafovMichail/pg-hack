@@ -9,7 +9,7 @@ from story_teller.data_models.user_activity import UserActivity
 from story_teller.exceptions import DataLoaderError
 
 
-class GeneralActivityDataLoaderCSV:
+class UserActivityDataLoaderCSV:
     _dataframe: pd.DataFrame
 
     def __init__(self, path_to_csv: str | pathlib.Path) -> None:

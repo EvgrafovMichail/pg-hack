@@ -1,8 +1,8 @@
-from story_teller.data_loaders.general_activity_data_loader import (
-    GeneralActivityDataLoaderCSV,
+from story_teller.data_loaders.user_activity_data_loader import (
+    UserActivityDataLoaderCSV,
 )
 
 
 __all__ = [
-    "GeneralActivityDataLoaderCSV",
+    "UserActivityDataLoaderCSV",
 ]
