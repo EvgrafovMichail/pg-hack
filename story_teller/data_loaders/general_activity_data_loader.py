@@ -11,7 +11,7 @@ from story_teller.metrics.general_activity_overview.data_models import (
 )
 
 
-class DataLoaderCSV:
+class GeneralActivityDataLoaderCSV:
     _dataframe: pd.DataFrame
 
     def __init__(self, path_to_csv: str | pathlib.Path) -> None:
