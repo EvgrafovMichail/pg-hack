@@ -24,7 +24,7 @@ from story_teller.enumerations import (
     MetricID,
     ResultType,
 )
-from story_teller.story_teller import MetricComputer
+from story_teller.story_teller import Computer
 
 
 T = TypeVar("T", bound=Hashable)
@@ -32,7 +32,7 @@ T = TypeVar("T", bound=Hashable)
 LABEL_KEY: Final[str] = "key"
 LABEL_COUNTER: Final[str] = "counter"
 
-METRIC_NAME_TO_COMPUTER = dict[MetricID, MetricComputer[Sequence[UserActivity]]]()
+METRIC_NAME_TO_COMPUTER = dict[MetricID, Computer[Sequence[UserActivity]]]()
 
 
 @register(name=MetricID.ACTIONS_DONE, registry=METRIC_NAME_TO_COMPUTER)

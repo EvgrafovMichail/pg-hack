@@ -12,7 +12,7 @@ from story_teller.data_models.core import (
 ContraT = TypeVar("ContraT", contravariant=True)
 
 
-class MetricComputer(Protocol[ContraT]):
+class Computer(Protocol[ContraT]):
     def compute(self, data: ContraT) -> ComputitionResult: ...
 
 

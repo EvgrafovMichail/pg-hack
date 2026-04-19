@@ -7,6 +7,7 @@ class ContentType(StrEnum):
 
 
 class ResultType(StrEnum):
+    ACHIVEMENT = "achivement"
     METRIC = "metric"
 
 
@@ -18,3 +19,8 @@ class MetricID(StrEnum):
     COURSE_MOST_ACTIVE = "course_most_active"
     DATE_ACTIVITY_STAT = "date_activity_stat"
     DATE_MOST_ACTIVE = "date_most_active"
+
+
+class AchivementID(StrEnum):
+    ON_SCHEDULE = "on_schedule"
+    WEEKEND_WORKER = "weekend_worker"
