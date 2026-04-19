@@ -4,25 +4,23 @@ from collections.abc import (
 )
 from typing import (
     Callable,
-    ParamSpec,
     TypeVar,
 )
 
 
-P = ParamSpec("P")
-R = TypeVar("R")
-T = TypeVar("T", bound=Hashable)
+K = TypeVar("K", bound=Hashable)
+T = TypeVar("T")
 
 
 def register(
-    name: T,
-    registry: MutableMapping[T, Callable[P, R]],
-) -> Callable[[Callable[P, R]], Callable[P, R]]:
-    def registrate_callable(func: Callable[P, R]) -> Callable[P, R]:
+    name: K,
+    registry: MutableMapping[K, T],
+) -> Callable[[T], T]:
+    def registrate_object(obj: T) -> T:
         if name in registry:
             raise KeyError(f"object with name {name!r} was already registrated")
 
-        registry[name] = func
-        return func
+        registry[name] = obj
+        return obj
 
-    return registrate_callable
+    return registrate_object
