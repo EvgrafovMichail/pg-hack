@@ -4,14 +4,12 @@ from typing import (
     TypeVar,
 )
 
+from story_teller.data_models.user_activity import UserActivity
 from story_teller.metrics.computers import (
     convert_timestamp_to_str,
     count_records_with_same_key,
 )
 from story_teller.metrics.data_models import VisualRenderInput
-from story_teller.metrics.general_activity_overview.data_models import (
-    UserActivity,
-)
 from story_teller.metrics.general_activity_overview.enumerations import (
     MetricName,
 )

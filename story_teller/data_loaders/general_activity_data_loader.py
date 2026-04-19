@@ -5,10 +5,8 @@ from typing import Optional
 import pandas as pd
 from pandas.errors import ParserError
 
+from story_teller.data_models.user_activity import UserActivity
 from story_teller.exceptions import DataLoaderError
-from story_teller.metrics.general_activity_overview.data_models import (
-    UserActivity,
-)
 
 
 class GeneralActivityDataLoaderCSV:
