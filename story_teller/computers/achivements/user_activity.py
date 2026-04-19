@@ -39,7 +39,7 @@ class _WeekPeriodActivityBasedAchivementComputer:
         threshold: float = ACTIVITY_THRESHOLD,
     ) -> ComputitionResult:
         result = ComputitionResult(
-            id=achivement_id,
+            id=achivement_id.value,
             result_type=ResultType.ACHIVEMENT,
             content_type=ContentType.TEXT,
             values=[],
@@ -56,7 +56,7 @@ class _WeekPeriodActivityBasedAchivementComputer:
         )
 
         return ComputitionResult(
-            id=achivement_id,
+            id=achivement_id.value,
             result_type=ResultType.ACHIVEMENT,
             content_type=ContentType.TEXT,
             values=values,
