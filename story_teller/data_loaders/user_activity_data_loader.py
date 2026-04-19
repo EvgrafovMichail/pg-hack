@@ -18,7 +18,7 @@ class UserActivityDataLoaderCSV:
 
         self._dataframe = self._read_csv(path_to_csv=path_to_csv)
 
-    def get_user_activity_data(
+    def load_data(
         self,
         user_id: int,
         date_from: Optional[datetime.datetime] = None,

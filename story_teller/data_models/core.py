@@ -25,6 +25,9 @@ class ComputitionResult:
     values: Sequence[ComputitionResultValue]
     description_template: str
 
+    def __bool__(self) -> bool:
+        return bool(self.values or self.description_template)
+
 
 @dataclass
 class ResultCard:
